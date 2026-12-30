@@ -1,0 +1,46 @@
+name: Build Windows Servo renderer
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  renderer:
+    runs-on: windows-2022
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: servo/servo
+          ref: d3c09dcb1e33f1106af961a2bb2e9db953b1edf8
+          path: servo
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare renderer sources and build tools
+        shell: pwsh
+        run: |
+          python scripts/prepare_engine.py servo
+          python -m pip install uv==0.11.16
+          "LIBCLANG_PATH=C:\Program Files\LLVM\bin" >> $env:GITHUB_ENV
+          "CARGO_PROFILE_RELEASE_DEBUG=0" >> $env:GITHUB_ENV
+          "CARGO_INCREMENTAL=0" >> $env:GITHUB_ENV
+      - name: Build renderer
+        working-directory: servo
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          $env:RUSTUP_TOOLCHAIN="1.99.1"
+          cargo update -p surfman --precise 0.14.0
+          .\mach bootstrap-gstreamer
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          .\mach build --release --locked
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verso-servo-windows-x64
+          path: servo/target/release/servoshell.exe
+          if-no-files-found: error
+
