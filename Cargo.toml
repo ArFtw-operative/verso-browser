@@ -1,10 +1,10 @@
 [package]
-name = "folio-servo"
+name = "verso-browser"
 version = "0.1.0"
 edition = "2024"
 license = "MPL-2.0"
 authors = ["ArFtw-operative"]
-repository = "https://github.com/ArFtw-operative/folio-servo"
+repository = "https://github.com/ArFtw-operative/verso-browser"
 description = "A local-first Windows browser workspace for Servo"
 
 [dependencies]

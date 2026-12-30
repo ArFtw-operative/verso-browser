@@ -1,1 +1,1 @@
-fn main() { println!("Folio build toolchain check"); }
+fn main() { println!("Verso Browser build toolchain check"); }
